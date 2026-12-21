@@ -5,14 +5,13 @@
 <h1 align="center">Claude100</h1>
 
 <p align="center">
-  <b>零 Root 可用 · 纯本地运行 · Jetpack Compose Material Design 3</b><br />
+  <b>零 Root 可用 · 纯本地运行 · 零敏感弹窗权限</b><br />
   面向普通用户与玩机用户的 Android 环境暴露面与风控信号自查工具
 </p>
 
 <p align="center">
   <a href="https://github.com/th-1056/claude100/releases/latest"><img src="https://img.shields.io/badge/Release-v2.0.0-1A56DB?style=flat-square" alt="Release" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%20~%2016-047857?style=flat-square" alt="Android 8.0-16" />
-  <img src="https://img.shields.io/badge/UI-Jetpack%20Compose%20M3-6366F1?style=flat-square" alt="Jetpack Compose Material 3" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -58,12 +57,12 @@
 - **出口 IP 双栈一致性（3 项，默认关闭、手动按需联网）**
   - 启动扫描零外部网络请求；点击按钮后查询域名路由出口与 IPv4/IPv6 双栈出口，精准抓出“IPv4 走海外、IPv6 裸连回国内”的分流泄露，并与本机 SIM / 时区做交叉核验。
 
-### 2. 官方 Jetpack Compose Material 3 界面
-- **3 Tab 底部导航**：
-  - **概览**：动画环形通过率仪表盘 + 4 格统计指标 + 出口 IP 快捷入口 + 聚焦「待关注项」列表；
-  - **全量项**：`SecondaryScrollableTabRow` 分组切换全部 27 项探针，带异常圆点提示与 Material Rounded 语义图标；
-  - **报告**：实时预览脱敏后的 Markdown / JSON 报告、自动脱敏开关、系统分享与全文复制、Material You 壁纸动态取色开关与隐私声明。
-- **Material 3 `ModalBottomSheet` 详情抽屉**：点击任意检测项弹出底部抽屉，展示对齐的实测参数键值表、关注原因与排查建议。
+### 2. 清晰直观的自查交互与脱敏导出
+- **概览 / 全量项 / 报告三栏切换**：
+  - **概览**：通过率仪表盘 + 4 格统计指标 + 出口 IP 快捷入口 + 聚焦「待关注项」列表；
+  - **全量项**：按网络、地区、完整性、硬件与痕迹、出口 IP 分组查看全部 27 项探针，带异常标记；
+  - **报告**：支持自动脱敏（隐藏公网/局域网 IP 末段、IPv6 后缀与 MAC）、实时预览及 Markdown / JSON 一键复制与分享。
+- **结构化详情抽屉**：点击任意检测项从底部展开详情，直观展示对齐的实测参数键值表、关注原因与排查建议。
 
 ---
 
