@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.core;
+package com.th1056.claude100.core;
 
 import java.util.List;
 
@@ -37,7 +37,7 @@ public final class ReportExporter {
         }
 
         StringBuilder sb = new StringBuilder();
-        sb.append("# ClaudeEnvCheck Android 环境自查报告\n\n");
+        sb.append("# Claude100 Android 环境自查报告\n\n");
         sb.append("- **工具版本**: ").append(meta.appVersion).append("\n");
         sb.append("- **设备型号**: ").append(meta.deviceLabel).append("\n");
         sb.append("- **系统版本**: ").append(meta.androidVersion).append("\n");

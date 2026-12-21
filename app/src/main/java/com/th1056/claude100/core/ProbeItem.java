@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.core;
+package com.th1056.claude100.core;
 
 public final class ProbeItem {
     public final String id;

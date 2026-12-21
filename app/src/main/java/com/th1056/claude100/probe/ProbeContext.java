@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.probe;
+package com.th1056.claude100.probe;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;

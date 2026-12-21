@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.probe;
+package com.th1056.claude100.probe;
 
 import android.content.Context;
 import android.net.ConnectivityManager;
@@ -11,10 +11,10 @@ import android.net.RouteInfo;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
-import com.th1056.claudeenvcheck.core.ProbeClassifier;
-import com.th1056.claudeenvcheck.core.ProbeGroup;
-import com.th1056.claudeenvcheck.core.ProbeItem;
-import com.th1056.claudeenvcheck.core.RiskLevel;
+import com.th1056.claude100.core.ProbeClassifier;
+import com.th1056.claude100.core.ProbeGroup;
+import com.th1056.claude100.core.ProbeItem;
+import com.th1056.claude100.core.RiskLevel;
 import java.lang.reflect.Method;
 import java.net.InetAddress;
 import java.net.NetworkInterface;

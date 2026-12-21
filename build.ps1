@@ -40,7 +40,7 @@ if (-not $SkipTests) {
     New-Item -ItemType Directory -Force -Path $testDir | Out-Null
 
     Write-Host "[1/2] 运行纯 Java 核心层单元测试..." -ForegroundColor Cyan
-    $coreFiles = @(Get-ChildItem (Join-Path $projectDir "app\src\main\java\com\th1056\claudeenvcheck\core") -Filter "*.java" |
+    $coreFiles = @(Get-ChildItem (Join-Path $projectDir "app\src\main\java\com\th1056\claude100\core") -Filter "*.java" |
         Select-Object -ExpandProperty FullName)
     $testSrc = Join-Path $projectDir "tests\RunCoreTests.java"
     & $javac -encoding UTF-8 --release 17 -d $testDir @coreFiles $testSrc
@@ -63,6 +63,6 @@ $apkSub = if ($DebugBuild) { "app\build\outputs\apk\debug\app-debug.apk" } else 
 $apkSrc = Join-Path $projectDir $apkSub
 $outDir = Join-Path $projectDir "build"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-$outApk = Join-Path $outDir "ClaudeEnvCheck-v2.0.0.apk"
+$outApk = Join-Path $outDir "Claude100-v2.0.0.apk"
 Copy-Item $apkSrc $outApk -Force
 Get-Item $outApk | Select-Object FullName, Length

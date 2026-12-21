@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.core;
+package com.th1056.claude100.core;
 
 import java.math.BigInteger;
 import java.util.ArrayList;

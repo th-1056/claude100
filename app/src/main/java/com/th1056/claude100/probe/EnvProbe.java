@@ -1,7 +1,7 @@
-package com.th1056.claudeenvcheck.probe;
+package com.th1056.claude100.probe;
 
 import android.content.Context;
-import com.th1056.claudeenvcheck.core.ProbeItem;
+import com.th1056.claude100.core.ProbeItem;
 import java.util.List;
 
 public interface EnvProbe {

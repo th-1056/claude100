@@ -1,10 +1,10 @@
-package com.th1056.claudeenvcheck.probe;
+package com.th1056.claude100.probe;
 
 import android.content.Context;
-import com.th1056.claudeenvcheck.core.ProbeClassifier;
-import com.th1056.claudeenvcheck.core.ProbeGroup;
-import com.th1056.claudeenvcheck.core.ProbeItem;
-import com.th1056.claudeenvcheck.core.RiskLevel;
+import com.th1056.claude100.core.ProbeClassifier;
+import com.th1056.claude100.core.ProbeGroup;
+import com.th1056.claude100.core.ProbeItem;
+import com.th1056.claude100.core.RiskLevel;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -288,7 +288,7 @@ public final class ExitIpProbe implements EnvProbe {
             conn.setConnectTimeout(TIMEOUT_MS);
             conn.setReadTimeout(TIMEOUT_MS);
             conn.setInstanceFollowRedirects(true);
-            conn.setRequestProperty("User-Agent", "ClaudeEnvCheck/1.0");
+            conn.setRequestProperty("User-Agent", "Claude100/1.0");
             conn.setRequestProperty("Accept", "application/json, text/plain");
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) {

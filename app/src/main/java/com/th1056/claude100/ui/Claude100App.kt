@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.ui
+package com.th1056.claude100.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -36,17 +36,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import com.th1056.claudeenvcheck.core.ProbeGroup
-import com.th1056.claudeenvcheck.core.ProbeItem
-import com.th1056.claudeenvcheck.core.RiskLevel
-import com.th1056.claudeenvcheck.probe.ExitIpProbe
-import com.th1056.claudeenvcheck.probe.HardwareUsageProbe
-import com.th1056.claudeenvcheck.probe.IntegrityRootProbe
-import com.th1056.claudeenvcheck.probe.KeyAttestationProbe
-import com.th1056.claudeenvcheck.probe.NetworkProbe
-import com.th1056.claudeenvcheck.probe.PortScanProbe
-import com.th1056.claudeenvcheck.probe.ProbeContext
-import com.th1056.claudeenvcheck.probe.RegionCarrierProbe
+import com.th1056.claude100.core.ProbeGroup
+import com.th1056.claude100.core.ProbeItem
+import com.th1056.claude100.core.RiskLevel
+import com.th1056.claude100.probe.ExitIpProbe
+import com.th1056.claude100.probe.HardwareUsageProbe
+import com.th1056.claude100.probe.IntegrityRootProbe
+import com.th1056.claude100.probe.KeyAttestationProbe
+import com.th1056.claude100.probe.NetworkProbe
+import com.th1056.claude100.probe.PortScanProbe
+import com.th1056.claude100.probe.ProbeContext
+import com.th1056.claude100.probe.RegionCarrierProbe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -59,7 +59,7 @@ private const val APP_VERSION = "2.0.0"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ClaudeEnvCheckApp(
+fun Claude100App(
     dynamicColor: Boolean,
     onToggleDynamicColor: (Boolean) -> Unit
 ) {
@@ -163,7 +163,7 @@ fun ClaudeEnvCheckApp(
     fun shareText(text: String) {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "ClaudeEnvCheck Android 环境自查报告")
+            putExtra(Intent.EXTRA_SUBJECT, "Claude100 Android 环境自查报告")
             putExtra(Intent.EXTRA_TEXT, text)
         }
         context.startActivity(Intent.createChooser(send, "分享环境自查报告"))
@@ -181,7 +181,7 @@ fun ClaudeEnvCheckApp(
                 title = {
                     Column {
                         Text(
-                            text = "ClaudeEnvCheck",
+                            text = "Claude100",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -268,7 +268,7 @@ fun ClaudeEnvCheckApp(
         ProbeDetailBottomSheet(
             item = item,
             onDismiss = { detailItem = null },
-            onCopy = { text -> copyText("ClaudeEnvCheck-${item.id}", text) }
+            onCopy = { text -> copyText("Claude100-${item.id}", text) }
         )
     }
 }

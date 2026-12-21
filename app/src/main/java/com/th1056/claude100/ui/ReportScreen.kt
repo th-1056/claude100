@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.ui
+package com.th1056.claude100.ui
 
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
@@ -43,8 +43,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.th1056.claudeenvcheck.core.ProbeItem
-import com.th1056.claudeenvcheck.core.ReportExporter
+import com.th1056.claude100.core.ProbeItem
+import com.th1056.claude100.core.ReportExporter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -158,7 +158,7 @@ fun ReportScreen(
                         FilledTonalButton(
                             onClick = {
                                 onCopyReport(
-                                    if (isMarkdown) "ClaudeEnvCheck Markdown" else "ClaudeEnvCheck JSON",
+                                    if (isMarkdown) "Claude100 Markdown" else "Claude100 JSON",
                                     reportText
                                 )
                             },

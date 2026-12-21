@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="200" alt="ClaudeEnvCheck Icon" />
+  <img src="docs/icon.png" width="200" alt="Claude100 Icon" />
 </p>
 
-<h1 align="center">ClaudeEnvCheck</h1>
+<h1 align="center">Claude100</h1>
 
 <p align="center">
   <b>零 Root 可用 · 纯本地运行 · Jetpack Compose Material Design 3</b><br />
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/th-1056/claude-env-check/releases/latest"><img src="https://img.shields.io/badge/Release-v2.0.0-1A56DB?style=flat-square" alt="Release" /></a>
+  <a href="https://github.com/th-1056/claude100/releases/latest"><img src="https://img.shields.io/badge/Release-v2.0.0-1A56DB?style=flat-square" alt="Release" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%20~%2016-047857?style=flat-square" alt="Android 8.0-16" />
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose%20M3-6366F1?style=flat-square" alt="Jetpack Compose Material 3" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" /></a>
@@ -20,7 +20,7 @@
 
 项目 1:1 映射自对 `com.anthropic.claude`（Android `v1.261211.51` / `v1.261218.19`）与 Sift SDK 的静态逆向结果，把普通 App **无需敏感弹窗权限**就能读到的设备、网络、区域、完整性与真机画像全部可视化展示出来，方便用户自查环境暴露面与多维度一致性。
 
-> **镜像与下载**：[GitHub Releases](https://github.com/th-1056/claude-env-check/releases/latest) · [Forgejo 镜像](https://git.th1056.me/th1056/claude-env-check)
+> **镜像与下载**：[GitHub Releases](https://github.com/th-1056/claude100/releases/latest) · [Forgejo 镜像](https://git.th1056.me/th1056/claude100)
 
 ---
 
@@ -90,7 +90,7 @@ pwsh -File .\build.ps1
 ./gradlew :app:assembleRelease
 ```
 
-产物：`build\ClaudeEnvCheck-v2.0.0.apk`（R8 压缩后约 1.37 MB，支持 Android 8.0 – Android 16，`minSdk=26`，`targetSdk=35`）。
+产物：`build\Claude100-v2.0.0.apk`（R8 压缩后约 1.37 MB，支持 Android 8.0 – Android 16，`minSdk=26`，`targetSdk=35`）。
 
 ---
 

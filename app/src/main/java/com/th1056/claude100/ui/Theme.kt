@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.ui
+package com.th1056.claude100.ui
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -13,7 +13,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import com.th1056.claudeenvcheck.core.RiskLevel
+import com.th1056.claude100.core.RiskLevel
 
 @Immutable
 data class RiskColorPair(val fg: Color, val bg: Color, val border: Color)
@@ -106,7 +106,7 @@ private val CuratedDarkScheme = darkColorScheme(
 )
 
 @Composable
-fun ClaudeEnvCheckTheme(
+fun Claude100Theme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit

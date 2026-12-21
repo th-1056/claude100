@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.ui
+package com.th1056.claude100.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
@@ -32,8 +32,8 @@ import androidx.compose.material.icons.rounded.VpnLock
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.th1056.claudeenvcheck.core.ProbeGroup
-import com.th1056.claudeenvcheck.core.RiskLevel
+import com.th1056.claude100.core.ProbeGroup
+import com.th1056.claude100.core.RiskLevel
 
 object ProbeIcons {
     fun forProbeId(id: String, group: ProbeGroup): ImageVector = when (id) {

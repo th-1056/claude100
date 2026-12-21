@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ClaudeEnvCheck"
+rootProject.name = "Claude100"
 include(":app")

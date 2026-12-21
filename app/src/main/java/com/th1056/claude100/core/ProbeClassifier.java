@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.core;
+package com.th1056.claude100.core;
 
 import java.util.Arrays;
 import java.util.Collections;

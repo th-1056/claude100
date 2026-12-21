@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.probe;
+package com.th1056.claude100.probe;
 
 import android.content.Context;
 import android.content.pm.FeatureInfo;
@@ -13,9 +13,9 @@ import android.os.Debug;
 import android.provider.Settings;
 import android.system.Os;
 import android.system.StructUtsname;
-import com.th1056.claudeenvcheck.core.ProbeGroup;
-import com.th1056.claudeenvcheck.core.ProbeItem;
-import com.th1056.claudeenvcheck.core.RiskLevel;
+import com.th1056.claude100.core.ProbeGroup;
+import com.th1056.claude100.core.ProbeItem;
+import com.th1056.claude100.core.RiskLevel;
 import java.io.File;
 import java.security.MessageDigest;
 import java.util.ArrayList;

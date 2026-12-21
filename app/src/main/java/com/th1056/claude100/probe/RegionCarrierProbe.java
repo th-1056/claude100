@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.probe;
+package com.th1056.claude100.probe;
 
 import android.content.Context;
 import android.os.Build;
@@ -11,10 +11,10 @@ import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.InputMethodSubtype;
 import android.view.textservice.TextServicesManager;
-import com.th1056.claudeenvcheck.core.ProbeClassifier;
-import com.th1056.claudeenvcheck.core.ProbeGroup;
-import com.th1056.claudeenvcheck.core.ProbeItem;
-import com.th1056.claudeenvcheck.core.RiskLevel;
+import com.th1056.claude100.core.ProbeClassifier;
+import com.th1056.claude100.core.ProbeGroup;
+import com.th1056.claude100.core.ProbeItem;
+import com.th1056.claude100.core.RiskLevel;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;

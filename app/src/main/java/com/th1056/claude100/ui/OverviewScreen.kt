@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.ui
+package com.th1056.claude100.ui
 
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
@@ -43,9 +43,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.th1056.claudeenvcheck.core.ProbeGroup
-import com.th1056.claudeenvcheck.core.ProbeItem
-import com.th1056.claudeenvcheck.core.RiskLevel
+import com.th1056.claude100.core.ProbeGroup
+import com.th1056.claude100.core.ProbeItem
+import com.th1056.claude100.core.RiskLevel
 
 @Composable
 fun OverviewScreen(

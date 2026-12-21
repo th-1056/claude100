@@ -1,13 +1,13 @@
-package com.th1056.claudeenvcheck.probe;
+package com.th1056.claude100.probe;
 
 import android.content.Context;
 import android.os.Build;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
-import com.th1056.claudeenvcheck.core.KeyAttestationParser;
-import com.th1056.claudeenvcheck.core.ProbeGroup;
-import com.th1056.claudeenvcheck.core.ProbeItem;
-import com.th1056.claudeenvcheck.core.RiskLevel;
+import com.th1056.claude100.core.KeyAttestationParser;
+import com.th1056.claude100.core.ProbeGroup;
+import com.th1056.claude100.core.ProbeItem;
+import com.th1056.claude100.core.RiskLevel;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
 import java.security.SecureRandom;
@@ -28,7 +28,7 @@ import java.util.TimeZone;
  */
 public final class KeyAttestationProbe implements EnvProbe {
 
-    private static final String ALIAS = "claude_env_check_ephemeral_att";
+    private static final String ALIAS = "claude100_ephemeral_att";
 
     @Override
     public List<ProbeItem> run(Context context, ProbeContext shared) {

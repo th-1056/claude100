@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.probe;
+package com.th1056.claude100.probe;
 
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.ActivityManager;
@@ -38,9 +38,9 @@ import android.view.DisplayCutout;
 import android.view.RoundedCorner;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
-import com.th1056.claudeenvcheck.core.ProbeGroup;
-import com.th1056.claudeenvcheck.core.ProbeItem;
-import com.th1056.claudeenvcheck.core.RiskLevel;
+import com.th1056.claude100.core.ProbeGroup;
+import com.th1056.claude100.core.ProbeItem;
+import com.th1056.claude100.core.RiskLevel;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.nio.ByteBuffer;

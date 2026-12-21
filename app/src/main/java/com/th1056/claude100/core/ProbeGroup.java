@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.core;
+package com.th1056.claude100.core;
 
 public enum ProbeGroup {
     NETWORK("网络、代理与 DNS 泄露", "检测 VPN、虚拟网卡、本机代理端口、代理配置与国内 DNS / IPv6 泄露"),

@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck
+package com.th1056.claude100
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,8 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.th1056.claudeenvcheck.ui.ClaudeEnvCheckApp
-import com.th1056.claudeenvcheck.ui.ClaudeEnvCheckTheme
+import com.th1056.claude100.ui.Claude100App
+import com.th1056.claude100.ui.Claude100Theme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,8 +17,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             var dynamicColor by rememberSaveable { mutableStateOf(false) }
-            ClaudeEnvCheckTheme(dynamicColor = dynamicColor) {
-                ClaudeEnvCheckApp(
+            Claude100Theme(dynamicColor = dynamicColor) {
+                Claude100App(
                     dynamicColor = dynamicColor,
                     onToggleDynamicColor = { dynamicColor = it }
                 )

@@ -1,4 +1,4 @@
-package com.th1056.claudeenvcheck.core;
+package com.th1056.claude100.core;
 
 public enum RiskLevel {
     HIGH("高风险", 3, 0xFFD92D20, 0xFFFEE4E2),

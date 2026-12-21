@@ -6,16 +6,16 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val keystorePath = System.getenv("CLAUDE_ENV_CHECK_KEYSTORE")
+val keystorePath = System.getenv("CLAUDE100_KEYSTORE")
     ?: rootProject.file(".tools/release.keystore").absolutePath
 val localKeystore = File(keystorePath)
 
 android {
-    namespace = "com.th1056.claudeenvcheck"
+    namespace = "com.th1056.claude100"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.th1056.claudeenvcheck"
+        applicationId = "com.th1056.claude100"
         minSdk = 26
         targetSdk = 35
         versionCode = 200
