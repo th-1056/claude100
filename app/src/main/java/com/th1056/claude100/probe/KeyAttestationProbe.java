@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Build;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
+import com.th1056.claude100.core.KeyAttestationEvaluator;
 import com.th1056.claude100.core.KeyAttestationParser;
 import com.th1056.claude100.core.ProbeGroup;
 import com.th1056.claude100.core.ProbeItem;
@@ -14,12 +15,11 @@ import java.security.SecureRandom;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.security.spec.ECGenParameterSpec;
-import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.TimeZone;
 
 /**
  * Generates an ephemeral EC secp256r1 key with attestation challenge in AndroidKeyStore,
@@ -76,29 +76,29 @@ public final class KeyAttestationProbe implements EnvProbe {
             }
 
             X509Certificate leaf = (X509Certificate) chain[0];
-            X509Certificate root = (X509Certificate) chain[chain.length - 1];
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm 'UTC+8'", Locale.US);
-            sdf.setTimeZone(TimeZone.getTimeZone("Asia/Singapore"));
-
-            Date now = new Date();
-            Date earliestExpiry = null;
-            boolean anyExpired = false;
-            boolean soonExpiring = false;
-            long sevenDaysMs = 7L * 24L * 3600L * 1000L;
+            X509Certificate root = leaf;
+            long nowMillis = System.currentTimeMillis();
+            List<KeyAttestationEvaluator.CertSummary> certSummaries = new ArrayList<>();
 
             details.append("密钥请求模式: ").append(usedStrongBox ? "StrongBox" : "TEE / 默认 KeyMint").append("\n");
             details.append("证书链长度: ").append(chain.length).append(" 级\n");
             for (int i = 0; i < chain.length; i++) {
+                if (!(chain[i] instanceof X509Certificate)) continue;
                 X509Certificate c = (X509Certificate) chain[i];
+                root = c;
+                String subjectDn = c.getSubjectX500Principal().getName();
+                String issuerDn = c.getIssuerX500Principal().getName();
                 Date notAfter = c.getNotAfter();
-                if (notAfter != null) {
-                    if (earliestExpiry == null || notAfter.before(earliestExpiry)) earliestExpiry = notAfter;
-                    if (now.after(notAfter)) anyExpired = true;
-                    else if (notAfter.getTime() - now.getTime() < sevenDaysMs) soonExpiring = true;
-                }
-                details.append("  [").append(i).append("] Subject: ").append(c.getSubjectX500Principal().getName()).append("\n");
-                details.append("      Issuer : ").append(c.getIssuerX500Principal().getName()).append("\n");
-                details.append("      有效期至: ").append(notAfter == null ? "(未知)" : sdf.format(notAfter)).append("\n");
+                certSummaries.add(new KeyAttestationEvaluator.CertSummary(
+                        subjectDn,
+                        issuerDn,
+                        notAfter == null ? null : notAfter.getTime()
+                ));
+                details.append("  [").append(i).append("] Subject: ").append(subjectDn).append("\n");
+                details.append("      Issuer : ").append(issuerDn).append("\n");
+                details.append("      有效期至: ")
+                        .append(notAfter == null ? "(未知)" : KeyAttestationEvaluator.formatUtc8(notAfter.getTime()))
+                        .append("\n");
             }
 
             byte[] extBytes = leaf.getExtensionValue(KeyAttestationParser.ATTESTATION_OID);
@@ -138,52 +138,25 @@ public final class KeyAttestationProbe implements EnvProbe {
             if (parsed.osPatchLevel > 0) details.append("osPatchLevel: ").append(parsed.osPatchLevel).append("\n");
             if (parsed.vendorPatchLevel > 0) details.append("vendorPatchLevel: ").append(parsed.vendorPatchLevel).append("\n");
             if (parsed.bootPatchLevel > 0) details.append("bootPatchLevel: ").append(parsed.bootPatchLevel).append("\n");
+            KeyAttestationEvaluator.AttestationVerdict verdict =
+                    KeyAttestationEvaluator.evaluate(parsed, certSummaries, nowMillis);
+
             details.append("根证书签发者特征: ").append(googleRoot ? "标准硬件/Google 根链特征" : "非标准根证书 (" + rootDn + ")").append("\n");
-            details.append("\n说明：Google Play Integrity 依赖服务端签发与 Play Console 配额，需在 Play 商店“设置 -> 常规 -> 开发者选项 -> 检查完整性”单独核验；本项离线完成硬件层证书自查。");
-
-            RiskLevel level;
-            String summary;
-            boolean unlocked = Boolean.FALSE.equals(parsed.deviceLocked);
-            boolean bootUnverified = parsed.hasRootOfTrust && parsed.verifiedBootState != 0;
-            boolean softwareOnly = parsed.attestationSecurityLevel == 0;
-
-            if (unlocked || bootUnverified || anyExpired || softwareOnly) {
-                level = RiskLevel.HIGH;
-                StringBuilder s = new StringBuilder();
-                if (unlocked) s.append("BL 已解锁 (deviceLocked=false)");
-                if (bootUnverified) {
-                    if (s.length() > 0) s.append("；");
-                    s.append("VerifiedBoot=").append(parsed.verifiedBootState == 2 ? "Unverified" : parsed.verifiedBootState);
-                }
-                if (softwareOnly) {
-                    if (s.length() > 0) s.append("；");
-                    s.append("仅软件级证明");
-                }
-                if (anyExpired) {
-                    if (s.length() > 0) s.append("；");
-                    s.append("证书链已过期！");
-                }
-                summary = s.toString();
-            } else if (soonExpiring || !parsed.hasRootOfTrust) {
-                level = RiskLevel.WARN;
-                summary = soonExpiring
-                        ? "硬件证明正常，但证书链将在 7 天内过期（至 " + sdf.format(earliestExpiry) + "）"
-                        : "已获取硬件证书链，但未解析到 RootOfTrust";
-            } else {
-                level = RiskLevel.PASS;
-                summary = "BL 锁定 + Verified + " + parsed.securityLevelName(parsed.attestationSecurityLevel)
-                        + (earliestExpiry != null ? ("（有效期至 " + sdf.format(earliestExpiry) + "）") : "");
+            details.append("证书链类型: ").append(verdict.chainTypeLabel).append("\n");
+            if (!verdict.expiryDetailNote.isEmpty()) {
+                details.append(verdict.expiryDetailNote).append("\n");
             }
+            details.append("\n说明：Google Play Integrity 依赖服务端签发与 Play Console 配额，需在 Play 商店“设置 -> 常规 -> 开发者选项 -> 检查完整性”单独核验；本项离线完成硬件层证书自查。");
 
             return Collections.singletonList(ProbeItem.of(
                     "int_key_attestation",
                     ProbeGroup.INTEGRITY,
                     "AndroidKeyStore 硬件密钥证明（离线解析）",
-                    level,
-                    summary,
+                    verdict.level,
+                    verdict.summary,
                     details.toString(),
                     "Claude 注册/登录/购买时会调用 AndroidKeyStore 生成带挑战的硬件证明证书链上传服务端（无需任何权限）。若 Bootloader 已解锁或软件伪造，服务端可直接从证书扩展中看出 deviceLocked=false 与 Unverified 状态。",
-                    "未解锁原厂设备此处应为全绿；已解锁玩机设备若此处显红或提示证书即将过期，请检查 TrickyStore 与 keybox 有效期，并在 Google Play 商店中复核 Play Integrity。"
+                    verdict.advice
             ));
         } catch (Throwable t) {
             return Collections.singletonList(ProbeItem.of(

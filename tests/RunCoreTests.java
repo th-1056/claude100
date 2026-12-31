@@ -1,3 +1,4 @@
+import com.th1056.claude100.core.KeyAttestationEvaluator;
 import com.th1056.claude100.core.KeyAttestationParser;
 import com.th1056.claude100.core.ProbeClassifier;
 import com.th1056.claude100.core.ProbeGroup;
@@ -259,6 +260,142 @@ public class RunCoreTests {
         assertEquals("mount /data/adb dropped",
                 null,
                 ShieldSanitizer.sanitizeMountLine("tmpfs /data/adb/modules tmpfs rw 0 0"));
+
+        // 8. KeyAttestationEvaluator RKP vs standard chain expiry threshold tests
+        long fixedNow = 1798713600000L; // 2026-12-31 18:40 UTC+8
+        long dayMs = KeyAttestationEvaluator.DAY_MS;
+        List<KeyAttestationEvaluator.CertSummary> rkp4Days = Arrays.asList(
+                new KeyAttestationEvaluator.CertSummary(
+                        "CN=Android Keystore Key,O=StrongBox",
+                        "CN=Droid CA3,O=Google LLC",
+                        fixedNow + 4L * dayMs),
+                new KeyAttestationEvaluator.CertSummary(
+                        "CN=Droid CA3,O=Google LLC",
+                        "CN=Droid CA2,O=Google LLC",
+                        fixedNow + 14L * dayMs),
+                new KeyAttestationEvaluator.CertSummary(
+                        "CN=Droid CA2,O=Google LLC",
+                        "CN=Key Attestation CA1,OU=Android,O=Google LLC",
+                        fixedNow + 365L * dayMs),
+                new KeyAttestationEvaluator.CertSummary(
+                        "CN=Key Attestation CA1,OU=Android,O=Google LLC",
+                        "CN=Key Attestation CA1,OU=Android,O=Google LLC",
+                        fixedNow + 3650L * dayMs)
+        );
+        KeyAttestationEvaluator.AttestationVerdict rkp4dVerdict =
+                KeyAttestationEvaluator.evaluate(p1, rkp4Days, fixedNow);
+        assertTrue("RKP 4d identified as RKP chain", rkp4dVerdict.chainAssessment.isRkpChain);
+        assertEquals("RKP 4d expiry state VALID",
+                KeyAttestationEvaluator.ExpiryState.VALID, rkp4dVerdict.chainAssessment.expiryState);
+        assertEquals("RKP 4d verdict PASS", RiskLevel.PASS, rkp4dVerdict.level);
+        assertTrue("RKP 4d summary marks RKP rolling chain",
+                rkp4dVerdict.summary.contains("RKP 滚动链") && rkp4dVerdict.summary.contains("UTC+8"));
+        assertTrue("RKP 4d detail mentions 3-day auto-renewal & external keybox",
+                rkp4dVerdict.expiryDetailNote.contains("约 3 天自动续期")
+                        && rkp4dVerdict.expiryDetailNote.contains("外部 RKP keybox"));
+
+        List<KeyAttestationEvaluator.CertSummary> rkp1Day = Arrays.asList(
+                new KeyAttestationEvaluator.CertSummary(
+                        "O=TEE",
+                        "CN=Droid CA3, O=Google LLC",
+                        fixedNow + dayMs),
+                new KeyAttestationEvaluator.CertSummary(
+                        "CN=Droid CA3, O=Google LLC",
+                        "CN=Droid CA2, O=Google LLC",
+                        fixedNow + 10L * dayMs),
+                new KeyAttestationEvaluator.CertSummary(
+                        "CN=Droid CA2, O=Google LLC",
+                        "CN=Key Attestation CA1, OU=Android, O=Google LLC",
+                        fixedNow + 365L * dayMs)
+        );
+        KeyAttestationEvaluator.AttestationVerdict rkp1dVerdict =
+                KeyAttestationEvaluator.evaluate(p1, rkp1Day, fixedNow);
+        assertTrue("RKP 1d identified as RKP chain", rkp1dVerdict.chainAssessment.isRkpChain);
+        assertEquals("RKP 1d expiry state SOON_EXPIRING",
+                KeyAttestationEvaluator.ExpiryState.SOON_EXPIRING, rkp1dVerdict.chainAssessment.expiryState);
+        assertEquals("RKP 1d verdict WARN", RiskLevel.WARN, rkp1dVerdict.level);
+        assertTrue("RKP 1d summary warns <= 2 days", rkp1dVerdict.summary.contains("≤ 2 天"));
+        assertTrue("RKP 1d advice mentions Google network, charging, and keybox",
+                rkp1dVerdict.advice.contains("联网访问 Google")
+                        && rkp1dVerdict.advice.contains("充电条件")
+                        && rkp1dVerdict.advice.contains("keybox"));
+
+        // Exact 2-day boundary for RKP: <= 2d is WARN, > 2d is PASS
+        List<KeyAttestationEvaluator.CertSummary> rkpExact2Days = Arrays.asList(
+                new KeyAttestationEvaluator.CertSummary(
+                        "CN=Key Attestation CA1,OU=Android,O=Google LLC",
+                        "CN=Key Attestation CA1,OU=Android,O=Google LLC",
+                        fixedNow + 2L * dayMs)
+        );
+        KeyAttestationEvaluator.AttestationVerdict rkp2dExactVerdict =
+                KeyAttestationEvaluator.evaluate(p1, rkpExact2Days, fixedNow);
+        assertTrue("Key Attestation CA1 alone marks RKP chain", rkp2dExactVerdict.chainAssessment.isRkpChain);
+        assertEquals("RKP exact 2d verdict WARN", RiskLevel.WARN, rkp2dExactVerdict.level);
+
+        List<KeyAttestationEvaluator.CertSummary> rkpJustOver2Days = Arrays.asList(
+                new KeyAttestationEvaluator.CertSummary(
+                        "O=StrongBox",
+                        "CN=Droid CA3,O=Google LLC",
+                        fixedNow + 2L * dayMs + 1000L)
+        );
+        assertEquals("RKP >2d verdict PASS",
+                RiskLevel.PASS, KeyAttestationEvaluator.evaluate(p1, rkpJustOver2Days, fixedNow).level);
+
+        // Non-RKP chain with 4 days remaining -> WARN (< 7 days)
+        List<KeyAttestationEvaluator.CertSummary> nonRkp4Days = Arrays.asList(
+                new KeyAttestationEvaluator.CertSummary(
+                        "CN=Android Keystore Key",
+                        "T=TEE,SERIALNUMBER=0123456789abcdef",
+                        fixedNow + 4L * dayMs),
+                new KeyAttestationEvaluator.CertSummary(
+                        "T=TEE,SERIALNUMBER=0123456789abcdef",
+                        "SERIALNUMBER=f92009e853b6b045",
+                        fixedNow + 1000L * dayMs)
+        );
+        KeyAttestationEvaluator.AttestationVerdict nonRkp4dVerdict =
+                KeyAttestationEvaluator.evaluate(p1, nonRkp4Days, fixedNow);
+        assertTrue("Non-RKP 4d is NOT RKP chain", !nonRkp4dVerdict.chainAssessment.isRkpChain);
+        assertEquals("Non-RKP 4d verdict WARN", RiskLevel.WARN, nonRkp4dVerdict.level);
+        assertTrue("Non-RKP 4d summary warns within 7 days", nonRkp4dVerdict.summary.contains("7 天内过期"));
+
+        // Non-RKP chain with 30 days remaining -> PASS
+        List<KeyAttestationEvaluator.CertSummary> nonRkp30Days = Arrays.asList(
+                new KeyAttestationEvaluator.CertSummary(
+                        "CN=Android Keystore Key",
+                        "T=TEE,SERIALNUMBER=0123456789abcdef",
+                        fixedNow + 30L * dayMs)
+        );
+        KeyAttestationEvaluator.AttestationVerdict nonRkp30dVerdict =
+                KeyAttestationEvaluator.evaluate(p1, nonRkp30Days, fixedNow);
+        assertEquals("Non-RKP 30d verdict PASS", RiskLevel.PASS, nonRkp30dVerdict.level);
+        assertTrue("Non-RKP 30d summary does not label RKP", !nonRkp30dVerdict.summary.contains("RKP"));
+
+        // Expired chains (RKP & non-RKP) -> HIGH
+        List<KeyAttestationEvaluator.CertSummary> rkpExpired = Arrays.asList(
+                new KeyAttestationEvaluator.CertSummary(
+                        "O=StrongBox",
+                        "CN=Droid CA3,O=Google LLC",
+                        fixedNow - 3600_000L)
+        );
+        KeyAttestationEvaluator.AttestationVerdict rkpExpiredVerdict =
+                KeyAttestationEvaluator.evaluate(p1, rkpExpired, fixedNow);
+        assertEquals("Expired RKP verdict HIGH", RiskLevel.HIGH, rkpExpiredVerdict.level);
+        assertEquals("Expired RKP expiry state EXPIRED",
+                KeyAttestationEvaluator.ExpiryState.EXPIRED, rkpExpiredVerdict.chainAssessment.expiryState);
+        assertTrue("Expired RKP summary flags expiry", rkpExpiredVerdict.summary.contains("证书链已过期"));
+
+        List<KeyAttestationEvaluator.CertSummary> nonRkpExpired = Arrays.asList(
+                new KeyAttestationEvaluator.CertSummary(
+                        "CN=Android Keystore Key",
+                        "SERIALNUMBER=f92009e853b6b045",
+                        fixedNow - dayMs)
+        );
+        assertEquals("Expired non-RKP verdict HIGH",
+                RiskLevel.HIGH, KeyAttestationEvaluator.evaluate(p1, nonRkpExpired, fixedNow).level);
+
+        // Unlocked BL remains HIGH even on valid RKP chain
+        assertEquals("Unlocked BL on valid RKP still HIGH",
+                RiskLevel.HIGH, KeyAttestationEvaluator.evaluate(p2, rkp4Days, fixedNow).level);
 
         System.out.println("ALL CORE TESTS PASSED (" + passed + " assertions)");
     }
