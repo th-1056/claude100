@@ -63,6 +63,6 @@ $apkSub = if ($DebugBuild) { "app\build\outputs\apk\debug\app-debug.apk" } else 
 $apkSrc = Join-Path $projectDir $apkSub
 $outDir = Join-Path $projectDir "build"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-$outApk = Join-Path $outDir "Claude100-v2.0.0.apk"
+$outApk = Join-Path $outDir "Claude100-v2.1.0.apk"
 Copy-Item $apkSrc $outApk -Force
 Get-Item $outApk | Select-Object FullName, Length

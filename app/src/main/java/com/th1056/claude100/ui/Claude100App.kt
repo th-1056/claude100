@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import com.th1056.claude100.core.ProbeGroup
 import com.th1056.claude100.core.ProbeItem
 import com.th1056.claude100.core.RiskLevel
+import com.th1056.claude100.core.ShieldConfig
+import com.th1056.claude100.xposed.ShieldRuntimeStatus
 import com.th1056.claude100.probe.ExitIpProbe
 import com.th1056.claude100.probe.HardwareUsageProbe
 import com.th1056.claude100.probe.IntegrityRootProbe
@@ -55,7 +58,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-private const val APP_VERSION = "2.0.0"
+private const val APP_VERSION = "2.1.0"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,6 +72,11 @@ fun Claude100App(
 
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedProbeGroup by remember { mutableStateOf(ProbeGroup.NETWORK) }
+
+    val initialShieldState = remember { ShieldPrefsStore.load(context) }
+    var shieldConfig by remember { mutableStateOf(initialShieldState.config) }
+    var xSharedPrefsReady by remember { mutableStateOf(initialShieldState.xSharedPrefsReady) }
+    val selfShieldActive = remember { ShieldRuntimeStatus.isSelfShieldActive() }
 
     var sharedCtx by remember { mutableStateOf(ProbeContext()) }
     var localItems by remember { mutableStateOf<List<ProbeItem>>(emptyList()) }
@@ -186,7 +194,11 @@ fun Claude100App(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Android 环境暴露面自查",
+                            text = if (selfShieldActive) {
+                                "Android 环境自查 · 当前套盾对照中"
+                            } else {
+                                "Android 环境暴露面自查与护盾"
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -221,6 +233,12 @@ fun Claude100App(
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
+                    icon = { Icon(Icons.Rounded.Shield, contentDescription = "护盾") },
+                    label = { Text("护盾") }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == 3,
+                    onClick = { selectedTab = 3 },
                     icon = { Icon(Icons.Rounded.Description, contentDescription = "报告") },
                     label = { Text("报告") }
                 )
@@ -250,6 +268,20 @@ fun Claude100App(
                     onSelectGroup = { selectedProbeGroup = it },
                     onRunExitIp = { runExitIpCheck() },
                     onSelectItem = { detailItem = it }
+                )
+                2 -> ShieldScreen(
+                    config = shieldConfig,
+                    xSharedPrefsReady = xSharedPrefsReady,
+                    onUpdateConfig = { next ->
+                        shieldConfig = next
+                        xSharedPrefsReady = ShieldPrefsStore.save(context, next)
+                    },
+                    onResetDefaults = {
+                        val def = ShieldConfig.defaults()
+                        shieldConfig = def
+                        xSharedPrefsReady = ShieldPrefsStore.save(context, def)
+                        scope.launch { snackbarHostState.showSnackbar("已恢复默认护盾配置，重启目标应用后生效") }
+                    }
                 )
                 else -> ReportScreen(
                     allItems = allItems,

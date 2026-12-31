@@ -151,15 +151,12 @@ public final class ProbeClassifier {
                 || ip.startsWith("202.102.")
                 || ip.startsWith("211.136.")
                 || ip.startsWith("221.179.")
-                || ip.startsWith("166.111.")
                 || ip.startsWith("240e:")
                 || ip.startsWith("2409:")
                 || ip.startsWith("2408:")
-                || ip.startsWith("2402:f000:")
                 || ip.startsWith("2402:4e00:")
                 || ip.startsWith("2400:3200:")
-                || ip.startsWith("240c:")
-                || ip.startsWith("2001:da8:")) {
+                || ip.startsWith("240c:")) {
             return DnsCategory.CHINA_DNS;
         }
 

@@ -4,7 +4,10 @@ import com.th1056.claude100.core.ProbeGroup;
 import com.th1056.claude100.core.ProbeItem;
 import com.th1056.claude100.core.ReportExporter;
 import com.th1056.claude100.core.RiskLevel;
+import com.th1056.claude100.core.ShieldConfig;
+import com.th1056.claude100.core.ShieldSanitizer;
 import java.io.ByteArrayOutputStream;
+import java.net.InetAddress;
 import java.util.Arrays;
 import java.util.List;
 
@@ -188,6 +191,74 @@ public class RunCoreTests {
         assertTrue("Markdown contains redacted IP", md.contains("203.0.*.*") && !md.contains("113.42"));
         assertTrue("JSON properly escapes quotes", json.contains("\\\"引号\\\""));
         assertTrue("JSON contains redacted IP", json.contains("203.0.*.*"));
+
+        // 6. ShieldConfig presets, normalization & KR gate scoping tests
+        ShieldConfig defCfg = ShieldConfig.defaults();
+        assertTrue("Default masterEnabled=true", defCfg.masterEnabled);
+        assertEquals("Default preset MY", ShieldConfig.RegionPreset.MY, defCfg.preset);
+        assertEquals("Default enabled dims=8", 8, defCfg.enabledDimensionCount());
+        assertTrue("Default applyToSelf=false", !defCfg.applyToSelf);
+        assertTrue("KR gate applies to com.anthropic.claude",
+                defCfg.shouldApplyKrRoamingGate(ShieldConfig.PKG_CLAUDE));
+        assertTrue("KR gate does NOT apply to Claude Duet",
+                !defCfg.shouldApplyKrRoamingGate(ShieldConfig.PKG_CLAUDE_DUET));
+        assertEquals("MY+KR summary", "MY/Maxis(50212)+KR/SKTelecom(45005,roaming)",
+                defCfg.profileSummary(true));
+
+        ShieldConfig customCfg = new ShieldConfig(
+                true, ShieldConfig.RegionPreset.CUSTOM,
+                "JP", "440-10", "  NTT DOCOMO  ", "zh_SG",
+                false, true, true, true, true, true, true, true, true, true);
+        assertEquals("Custom ISO normalized", "jp", customCfg.effectiveCountryIso());
+        assertEquals("Custom MCC+MNC normalized", "44010", customCfg.effectiveOperatorNumeric());
+        assertEquals("Custom operator trimmed", "NTT DOCOMO", customCfg.effectiveOperatorName());
+        assertEquals("Locale override normalized", "zh-SG", customCfg.effectiveLocale());
+        assertTrue("KR gate disabled when toggled off",
+                !customCfg.shouldApplyKrRoamingGate(ShieldConfig.PKG_CLAUDE));
+
+        // 7. ShieldSanitizer strict global public DNS allowlist & line scrubbing tests
+        assertTrue("1.1.1.1 is clean public DNS", ShieldSanitizer.isCleanPublicDns("1.1.1.1"));
+        assertTrue("8.8.8.8 is clean public DNS", ShieldSanitizer.isCleanPublicDns("8.8.8.8"));
+        assertTrue("9.9.9.9 is clean public DNS", ShieldSanitizer.isCleanPublicDns("9.9.9.9"));
+        assertTrue("114.114.114.114 rejected by allowlist", !ShieldSanitizer.isCleanPublicDns("114.114.114.114"));
+        assertTrue("198.18.0.2 fake-ip rejected by allowlist", !ShieldSanitizer.isCleanPublicDns("198.18.0.2"));
+        assertTrue("RFC 5737 DNS rejected by allowlist", !ShieldSanitizer.isCleanPublicDns("203.0.113.53"));
+        assertTrue("Global IPv6 DNS rejected by allowlist", !ShieldSanitizer.isCleanPublicDns("240e:1f:1::1"));
+
+        try {
+            assertTrue("198.18.0.1 is leaky local addr",
+                    ShieldSanitizer.isLeakyLocalAddress(InetAddress.getByName("198.18.0.1")));
+            assertTrue("192.168.1.5 is NOT leaky local addr",
+                    !ShieldSanitizer.isLeakyLocalAddress(InetAddress.getByName("192.168.1.5")));
+            assertTrue("203.0.113.10 public IPv4 is leaky",
+                    ShieldSanitizer.isLeakyLocalAddress(InetAddress.getByName("203.0.113.10")));
+        } catch (Exception e) {
+            throw new AssertionError("Unexpected InetAddress error", e);
+        }
+
+        assertTrue("Claude100 hidden from third-party apps",
+                ShieldSanitizer.isHiddenPackage(ShieldConfig.MODULE_PACKAGE, ShieldConfig.PKG_CLAUDE));
+        assertTrue("Claude100 visible to itself",
+                !ShieldSanitizer.isHiddenPackage(ShieldConfig.MODULE_PACKAGE, ShieldConfig.MODULE_PACKAGE));
+        assertTrue("Hidden root path /data/adb/ksu", ShieldSanitizer.isHiddenRootPath("/data/adb/ksu"));
+        assertEquals("getprop sim iso rewritten",
+                "[gsm.sim.operator.iso-country]: [my]",
+                ShieldSanitizer.sanitizeGetpropLine("[gsm.sim.operator.iso-country]: [cn]", defCfg, true));
+        assertEquals("getprop net iso rewritten to kr under gate",
+                "[gsm.operator.iso-country]: [kr]",
+                ShieldSanitizer.sanitizeGetpropLine("[gsm.operator.iso-country]: [cn]", defCfg, true));
+        assertEquals("getprop net iso rewritten to my without gate",
+                "[gsm.operator.iso-country]: [my]",
+                ShieldSanitizer.sanitizeGetpropLine("[gsm.operator.iso-country]: [cn]", defCfg, false));
+        assertEquals("getprop sensitive magisk prop dropped",
+                null,
+                ShieldSanitizer.sanitizeGetpropLine("[init.svc.magiskd]: [running]", defCfg, true));
+        assertEquals("mount rw system rewritten to ro",
+                "/dev/block/dm-0 /system ext4 ro,seclabel 0 0",
+                ShieldSanitizer.sanitizeMountLine("/dev/block/dm-0 /system ext4 rw,seclabel 0 0"));
+        assertEquals("mount /data/adb dropped",
+                null,
+                ShieldSanitizer.sanitizeMountLine("tmpfs /data/adb/modules tmpfs rw 0 0"));
 
         System.out.println("ALL CORE TESTS PASSED (" + passed + " assertions)");
     }

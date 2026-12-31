@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Claude100</string>
+    <string name="xposed_description">Claude100 内置环境护盾：可选 LSPosed 零常驻环境净化（VPN/DNS/IP/SIM/ADB/输入法/Root/getprop），零 Root 亦可作为纯自查工具使用。</string>
 </resources>

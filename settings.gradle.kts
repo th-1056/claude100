@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Claude100"
-include(":app")
+include(":app", ":xposed-api")

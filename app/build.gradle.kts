@@ -18,8 +18,8 @@ android {
         applicationId = "com.th1056.claude100"
         minSdk = 26
         targetSdk = 35
-        versionCode = 200
-        versionName = "2.0.0"
+        versionCode = 210
+        versionName = "2.1.0"
     }
 
     signingConfigs {
@@ -75,6 +75,8 @@ android {
 }
 
 dependencies {
+    compileOnly(project(":xposed-api"))
+
     val composeBom = platform("androidx.compose:compose-bom:2025.04.01")
     implementation(composeBom)
     implementation("androidx.activity:activity-compose:1.10.1")

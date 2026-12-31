@@ -5,13 +5,13 @@
 <h1 align="center">Claude100</h1>
 
 <p align="center">
-  <b>零 Root 可用 · 纯本地运行 · 零敏感弹窗权限</b><br />
-  面向普通用户与玩机用户的 Android 环境暴露面与风控信号自查工具
+  <b>零 Root 可用 · 纯本地自查 · 可选内置 LSPosed 环境护盾</b><br />
+  面向普通用户与玩机用户的 Android 环境暴露面自查与按需净化一体化工具
 </p>
 
 <p align="center">
-  <a href="https://github.com/th-1056/claude100/releases/latest"><img src="https://img.shields.io/badge/Release-v2.0.0-1A56DB?style=flat-square" alt="Release" /></a>
-  <img src="https://img.shields.io/badge/Android-8.0%20~%2016-047857?style=flat-square" alt="Android 8.0-16" />
+  <a href="https://github.com/th-1056/claude100/releases/latest"><img src="https://img.shields.io/badge/Release-v2.1.0-1A56DB?style=flat-square" alt="Release" /></a>
+  <img src="https://img.shields.io/badge/Android-8.0%20~%2017-047857?style=flat-square" alt="Android 8.0-17" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -57,10 +57,25 @@
 - **出口 IP 双栈一致性（3 项，默认关闭、手动按需联网）**
   - 启动扫描零外部网络请求；点击按钮后查询域名路由出口与 IPv4/IPv6 双栈出口，精准抓出“IPv4 走海外、IPv6 裸连回国内”的分流泄露，并与本机 SIM / 时区做交叉核验。
 
-### 2. 清晰直观的自查交互与脱敏导出
-- **概览 / 全量项 / 报告三栏切换**：
+### 2. 内置可选 LSPosed 环境护盾（「护盾」Tab，零后台、零 Root 配置通道）
+- **无 Root 零干扰**：未安装或未激活 LSPosed / Vector 时，完全作为纯本地自查 App 使用；激活模块后自动通过 LSPosed New `XSharedPreferences`（API 93+）实现零 Root 跨进程配置同步。
+- **地区与运营商预设**：内置马来西亚（Maxis）、美国（T-Mobile）、新加坡（Singtel）、日本（NTT DOCOMO）、英国（Vodafone UK）与自定义画像，并可选属性 Locale 覆写与**韩国合规漫游门控（`kr / 45005 SKTelecom`）**（默认仅作用于 `com.anthropic.claude` 及对照模式，Claude Duet 保持纯归属地画像）。
+- **8 项独立净化开关**：
+  1. VPN / 代理标志与严格全球公共 DNS 白名单净化（非 `1.1.1.1` / `8.8.8.8` / `9.9.9.9` 等公共白名单 DNS 自动替换）；
+  2. 物理网卡公网 IPv4 / 全球单播 IPv6（`2000::/3`）/ Fake-IP / CGNAT 清洗；
+  3. 本机 `127.0.0.1` 常见 25 个代理、ADB 与 Frida 端口探测拦截；
+  4. Wi-Fi WAPI、国家码、SSID / BSSID 与公网 Wi-Fi IP 净化；
+  5. SIM 与运营商 `TelephonyManager` 画像伪装；
+  6. ADB / 无线调试 / 开发者选项与调试器标志隐藏；
+  7. 区域/自定义输入法列表过滤；
+  8. `su` / `/data/adb` 路径、Sift/Root/代理包名隐藏（同步对第三方隐藏 Claude100 自身）以及 `ProcessBuilder(getprop / service list / mount)` 输出跨源一致性清洗。
+- **套盾对照模式**：默认不对 Claude100 自身生效（保持真实环境视角）；如需直观对比套盾前后差异，可在「护盾」页开启「对 Claude100 自身生效」并在 LSPosed 勾选本应用后重启。
+
+### 3. 清晰直观的自查交互与脱敏导出
+- **概览 / 全量项 / 护盾 / 报告四栏切换**：
   - **概览**：通过率仪表盘 + 4 格统计指标 + 出口 IP 快捷入口 + 聚焦「待关注项」列表；
   - **全量项**：按网络、地区、完整性、硬件与痕迹、出口 IP 分组查看全部 27 项探针，带异常标记；
+  - **护盾**：LSPosed 激活状态自检、总开关、地区/运营商预设、韩国漫游门控、8 项净化开关与套盾对照模式；
   - **报告**：支持自动脱敏（隐藏公网/局域网 IP 末段、IPv6 后缀与 MAC）、实时预览及 Markdown / JSON 一键复制与分享。
 - **结构化详情抽屉**：点击任意检测项从底部展开详情，直观展示对齐的实测参数键值表、关注原因与排查建议。
 
@@ -89,7 +104,7 @@ pwsh -File .\build.ps1
 ./gradlew :app:assembleRelease
 ```
 
-产物：`build\Claude100-v2.0.0.apk`（R8 压缩后约 1.37 MB，支持 Android 8.0 – Android 16，`minSdk=26`，`targetSdk=35`）。
+产物：`build\Claude100-v2.1.0.apk`（R8 压缩后约 1.50 MB，支持 Android 8.0 – Android 17，`minSdk=26`，`targetSdk=35`）。
 
 ---
 
